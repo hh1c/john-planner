@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOHN Planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#0c1018;color:#edf2fa;font-family:Vazirmatn,sans-serif}
+header{padding:25px 7%;border-bottom:1px solid #283345;display:flex;justify-content:space-between}
+.logo{font-size:27px;font-weight:800;letter-spacing:4px;color:#91a1ff}
+main{max-width:950px;margin:35px auto;padding:0 18px}
+.sub,.muted{color:#93a0b3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:25px}
+.card{background:#151c28;border:1px solid #283345;border-radius:17px;padding:20px}
+h2{font-size:17px}
+input,textarea{width:100%;padding:12px;margin:5px 0;background:#1b2534;color:white;border:1px solid #354157;border-radius:9px;font:inherit}
+textarea{min-height:110px}
+button{background:#91a1ff;color:#101525;border:0;border-radius:9px;padding:10px 15px;font:inherit;font-weight:bold;cursor:pointer}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #283345;gap:8px}
+.item label{display:flex;align-items:center;gap:8px}
+.item input{width:auto}
+.del{background:#30394a;color:white;padding:5px 9px}
+</style>
+</head>
+<body>
+<header><div class="logo">JOHN.</div><span class="muted" id="date"></span></header>
+<main>
+<h1>داشبورد شخصی</h1>
+<p class="sub">هر روز، یک قدم جلوتر.</p>
+<div class="grid">
+<section class="card"><h2>کارهای امروز</h2><input id="taskInput" placeholder="کار جدید..."><button onclick="add('tasks','taskInput')">افزودن +</button><div id="tasks"></div></section>
+<section class="card"><h2>برنامه مطالعه</h2><input id="studyInput" placeholder="نام درس..."><button onclick="add('study','studyInput')">افزودن +</button><div id="study"></div></section>
+<section class="card"><h2>هدف‌های من</h2><input id="goalInput" placeholder="هدف جدید..."><button onclick="add('goals','goalInput')">ثبت هدف +</button><div id="goals"></div></section>
+<section class="card"><h2>عادت‌های روزانه</h2><div id="habits"></div></section>
+<section class="card"><h2>مدیریت مالی</h2><input id="moneyTitle" placeholder="عنوان تراکنش"><input id="moneyAmount" type="number" placeholder="درآمد مثبت، هزینه منفی"><button onclick="addMoney()">ثبت +</button><p id="balance" class="muted"></p><div id="money"></div></section>
+<section class="card"><h2>یادداشت‌ها</h2><textarea id="notes" placeholder="یادداشت‌های تو..."></textarea><p class="muted">ذخیره خودکار</p></section>
+</div>
+</main>
+<script>
+const get=k=>JSON.parse(localStorage.getItem('john_'+k)||'[]');
+const save=(k,v)=>localStorage.setItem('john_'+k,JSON.stringify(v));
+const fa=n=>Number(n).toLocaleString('fa-IR');
+document.getElementById('date').textContent=new Date().toLocaleDateString('fa-IR');
+function add(k,id){let x=document.getElementById(id),v=x.value.trim();if(!v)return;let a=get(k);a.push({text:v,done:false});save(k,a);x.value='';render(k)}
+function render(k){let el=document.getElementById(k);el.innerHTML='';get(k).forEach((v,i)=>{let r=document.createElement('div');r.className='item';let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=v.done;c.onchange=()=>{let a=get(k);a[i].done=c.checked;save(k,a);render(k)};let s=document.createElement('span');s.textContent=v.text;if(v.done)s.style.textDecoration='line-through';l.append(c,s);let b=document.createElement('button');b.className='del';b.textContent='حذف';b.onclick=()=>{let a=get(k);a.splice(i,1);save(k,a);render(k)};r.append(l,b);el.append(r)})}
+function habits(){let a=get('habits');if(!a.length){a=['مطالعه','مرور درس‌ها','تحرک','نظم شخصی'].map(text=>({text,done:false}));save('habits',a)}render('habits')}
+function addMoney(){let title=document.getElementById('moneyTitle').value.trim(),amount=Number(document.getElementById('moneyAmount').value);if(!title||!amount)return;let a=get('money');a.push({text:title,amount});save('money',a);document.getElementById('moneyTitle').value='';document.getElementById('moneyAmount').value='';renderMoney()}
+function renderMoney(){let a=get('money'),sum=0,el=document.getElementById('money');el.innerHTML='';a.forEach((v,i)=>{sum+=v.amount;let r=document.createElement('div');r.className='item';let s=document.createElement('span');s.textContent=v.text+' : '+fa(v.amount)+' تومان';let b=document.createElement('button');b.className='del';b.textContent='حذف';b.onclick=()=>{a.splice(i,1);save('money',a);renderMoney()};r.append(s,b);el.append(r)});document.getElementById('balance').textContent='مانده: '+fa(sum)+' تومان'}
+document.getElementById('notes').value=localStorage.getItem('john_notes')||'';
+document.getElementById('notes').oninput=e=>localStorage.setItem('john_notes',e.target.value);
+['tasks','study','goals'].forEach(render);habits();renderMoney();
+</script>
+</body>
+</html>
